@@ -84,7 +84,7 @@ mvn package
 
 產出 `target/NetMonitor.jar`。在 Windows 上執行 `build-windows.bat` 可產生免安裝版（`build-windows.bat msi` 產生安裝程式，需 WiX Toolset 3）。
 
-推送 `v*` 標籤時，GitHub Actions 會自動建置安裝程式並發布到 Releases。
+修改 `pom.xml` 的版本號並推送到 main 後，GitHub Actions 會自動建置 jar、安裝程式與免安裝版，並發布成新的 Release（例如 `v1.0.1`）。
 
 ## 授權
 

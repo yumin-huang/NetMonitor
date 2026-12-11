@@ -82,10 +82,26 @@ jobs:
           path: |
             build/*.msi
             build/*.zip
-      - name: 發布到 GitHub Releases（推送 v* 標籤時）
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: 檢查這個版本是否已發布
+        id: rel
+        if: github.event_name == 'push'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = ([xml](Get-Content pom.xml)).project.version
+          "tag=v$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          gh release view "v$ver" --repo "${{ github.repository }}" *> $null
+          if ($LASTEXITCODE -eq 0) { "exists=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append }
+          else { "exists=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append }
+          $global:LASTEXITCODE = 0
+      - name: 發布到 GitHub Releases（新版本號時自動發布）
+        if: github.event_name == 'push' && steps.rel.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ steps.rel.outputs.tag }}
+          name: NetMonitor ${{ steps.rel.outputs.tag }}
+          target_commitish: ${{ github.sha }}
           files: |
             build/*.msi
             build/*.zip
